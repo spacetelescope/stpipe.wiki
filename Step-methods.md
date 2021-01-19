@@ -40,7 +40,7 @@ Column key:
 - Remove `from_cmdline` and instead call the corresponding `cmdline` module method directly.
 - Rename `process` to make clear that it shouldn't be invoked by users.  Maybe a name with a leading underscore, or something like `run_impl`.
 - Remove one of `run` or `__call__` so that usage is uniform.
-- Replace `config_file` argument to `__init__` to something like `working_dir`.
+- Rename `config_file` argument to `__init__` to something like `working_dir`, to make clear that the config is not loaded.
 - Change CLI code to be a relatively thin wrapper around the Python interface (instead of parallel implementations like the current `from_cmdline` vs `call`).  This will ensure consistency between the two interfaces.  There is already some divergence between `call` and `from_cmdline`, e.g. the `_pars_model` atttribute is not set by `call`, and `call` doesn't know how to select the `Step` subclass based on a config.
 - Pass around step parameters as a separate `dict` argument instead of `**kwargs`.  This provides a clear separation between the parameters and other method arguments.
 
