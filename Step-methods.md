@@ -1,4 +1,4 @@
-# Methods for creating and running steps
+# Inventory of methods for creating and running steps
 
 ## Creating steps
 
@@ -29,6 +29,6 @@ Column key:
 | ------ | ------------ | ----- |
 | \_\_call\_\_ | ✗ | Alias for `run`. |
 | call | ✓ | Python API only (not used by CLI code). |
-| from_cmdline | ✓ | |
+| from_cmdline | ✓ | The `strun` script is a thin wrapper around this method. |
 | process | ✗ | Subclass implementation method.  Not intended to be called directly by general users. |
 | run | ✗ | Eventually called by any method that needs to run the step. |
