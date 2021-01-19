@@ -36,7 +36,7 @@ Column key:
 ## Suggestions for improvement
 
 - Eliminate run-and-call methods.  Little value add, and presents confusing interface where step creation arguments and step run arguments are blended together into one method signature.
-- Move methods that return instances whose classes may be different from the one the method invoked on.  This is confusing and better handled with module methods.
+- Move methods that return instances whose classes may be different from the one the method was invoked on.  This is confusing and better handled with module methods.
 - Remove `from_cmdline` and instead call the corresponding `cmdline` module method directly.
 - Rename `process` to make clear that it shouldn't be invoked by users.  Maybe a name with a leading underscore, or something like `run_impl`.
 - Remove one of `run` or `__call__` so that usage is uniform.
