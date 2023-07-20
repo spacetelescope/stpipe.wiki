@@ -1,63 +1,131 @@
-# Prepare master for release
+This guide assumes that you have cloned `stpipe`, and added a remote named `upstream` pointing to the central repository:
+```shell
+git remote add upstream https://github.com/spacetelescope/stpipe.git
+```
 
-These steps should be undertaken on the master branch:
+# 1. Update metadata in the `main` / `master` branch
 
-1. Update the project changelog (CHANGES.rst in the repo root) and change "unreleased" next to your intended release to the current date in YYYY-MM-DD format.
+These steps should be undertaken on the `main` / `master` branch:
 
-2. Open a PR and merge the above changes to master.
+1. Edit the change log `CHANGES.rst`; in the entry corresponding to your intended release (`a.b.c (unreleased)`), change `unreleased` to the current date in `YYYY-MM-DD` format. Also add a new change log entry above, with the format `a.b.d (unreleased)`.
 
-3. GitHub actions should have noticed the updates to master.  Ensure that the CI jobs pass before proceeding.
+2. Commit your changes and push to `main` / `master` on `spacetelescope/stpipe`.
 
-# Run tests on our consuming packages
+# 2. Create or update the release branch
+
+If you're making a major or minor version release, then the release branch will not yet exist. If you're releasing a patch version, then a release branch will already exist. Select one of the next two sections accordingly.
+
+## New major / minor version
+
+1. Fetch and checkout the upstream `main` / `master`:
+
+```shell
+git fetch --all --tags
+git checkout upstream/master
+```
+
+2. Inspect the log to ensure that no commits have snuck in since your changelog updates:
+
+```shell
+git log
+```
+
+3.  Create a new release branch. The name of the release branch should share the major and minor version of your release version, but the patch version should be `x`. For example, when releasing `1.8.0`, name the branch `1.8.x`.
+
+```shell
+git checkout -b a.b.x
+```
+
+4. Push the branch to the upstream remote:
+
+```shell
+git push -u upstream HEAD
+```
+
+5. GitHub actions should notice the new branch and run the tests. Wait until the job completes before proceeding.
+
+## Patch release of an existing major / minor version
+
+In the case of a patch release, the release branch will already exist.
+
+1. Checkout and freshen release branch (this assumes that your local branch is already tracking `upstream/a.b.x`):
+
+```shell
+git checkout a.b.x
+git pull
+```
+
+2. Cherry-pick relevant commits from `main` / `master` that should be included in the patch release (including the new changelog commit):
+
+```shell
+git cherry-pick ...
+```
+
+3. Push updates to the upstream remote:
+
+```shell
+git push upstream HEAD
+```
+
+# 3. Review the release branch's latest automated test run
+
+The creation or update of the release branch should have triggered a CI job on GitHub actions. Find the latest build on the release branch in the `Actions` tab:
+https://github.com/spacetelescope/stpipe/actions/workflows/ci.yml
+
+# 4. Run tests on downstream packages against the desired release commit
 
 Once the release branch is situated, it's a good idea to confirm that our release candidate doesn't break the following test suites:
 
-- [jwst](https://github.com/spacetelescope/jwst) unit tests
-- [jwst](https://github.com/spacetelescope/jwst) regression tests
-- [romancal](https://github.com/spacetelescope/romancal) unit tests
+- [`jwst` `test-devdeps` unit tests](https://github.com/spacetelescope/jwst/actions/workflows/ci_cron.yml)
+- [`jwst` regression tests](https://plwishmaster.stsci.edu:8081/blue/organizations/jenkins/RT%2FJWST/activity) (add a PEP508 string to the `pip` dependencies input field that points to the release commit, e.g. `git+https://github.com/spacetelescope/stpipe.git@fbd97cc`)
+- [`romancal` regression tests](https://plwishmaster.stsci.edu:8081/blue/organizations/jenkins/RT%2Fromancal/activity) (add a PEP508 string to the `pip` dependencies input field that points to the release commit, e.g. `git+https://github.com/spacetelescope/stpipe.git@fbd97cc`)
 
-# Create the release tag
+# 5. Tag the desired release commit with the release version
 
-The following steps assume that the spacetelescope remote is named "upstream".
-
-1. Fetch upstream, checkout upstream/master, and inspect the log to ensure that no commits have snuck in since your changelog updates:
-
-```
-$ git fetch upstream
-$ git checkout upstream/master
-$ git log
-```
-
-At this point, you should be ready to tag.
+At this point, you should have the release branch checked out and ready to tag.
 
 1. Create an annotated tag with a name that matches your intended release:
 
-```
-$ git tag -a a.b.c -m "Tagging a.b.c release on master"
+```shell
+git tag -a a.b.c -m "Tagging a.b.c release on a.b.x release branch"
 ```
 
 2. Push the new tag to the upstream remote:
 
+```shell
+git push upstream a.b.c
 ```
-$ git push upstream a.b.c
+
+# 6. Maintain the stable branch (if necessary)
+
+The `stable` branch points to the latest official release of `stpipe`. If the current release has become the latest, then the next step is to rewrite the stable branch to point our new tag.
+
+```shell
+git checkout stable
+git reset --hard a.b.c
+git push upstream stable --force
 ```
 
-# Publish the package
+# 7. Make a GitHub release and publish the package to PyPI
 
-## Publish to GitHub releases
+## Create a new GitHub release
 
-1. Visit the stpipe repository's [releases page](https://github.com/spacetelescope/stpipe/releases).  You should see the new tag for your release version listed at the top, without a link or description.
+1. Visit the [`spacetelescope/stpipe` repository's releases page](https://github.com/spacetelescope/stpipe/releases).
 
 2. Click [Draft a new release](https://github.com/spacetelescope/stpipe/releases/new).
 
-3. Select the existing tag, and title the release the same as the tag (i.e., a.b.c).
+3. Select the existing tag that you just created and pushed, and title the release the same as the tag (i.e., `a.b.c`).
 
 5. Press the `Publish release` button.
 
-## Confirm pypi publish
+## Validate that the package did publish to PyPI
 
-The repo is configured with an action that should publish the package to pypi when the release is created.  After a few minutes, confirm that you're able to install the new version using pip:
+Publishing the GitHub release should trigger [an automated workflow that should build the wheel and source distribution and publish the package to PyPI](https://github.com/spacetelescope/stpipe/actions/workflows/publish-to-pypi.yml). 
 
-```
-$ pip install stpipe==a.b.c
+After this workflow completes, you can confirm that the new release appears on PyPI:
+https://pypi.org/project/stpipe/#history
+
+Additionally, you can test installing the new version with `pip`:
+```shell
+pip install stpipe==a.b.c
 ```
