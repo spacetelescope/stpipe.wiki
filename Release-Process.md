@@ -8,6 +8,16 @@ git remote add upstream https://github.com/spacetelescope/stpipe.git
 These steps should be undertaken on the `main` / `master` branch:
 
 1. Edit the change log `CHANGES.rst`; in the entry corresponding to your intended release (`a.b.c (unreleased)`), change `unreleased` to the current date in `YYYY-MM-DD` format. Also add a new change log entry above, with the format `a.b.d (unreleased)`.
+   ```diff
+   +0.16.1 (unreleased)
+   +===================
+   +
+   +
+   +
+   -0.16.0 (unreleased)
+   +0.16.0 (2020-05-04)
+   ===================
+   ```
 
 2. Commit your changes and push to `main` / `master` on `spacetelescope/stpipe`.
 
@@ -18,29 +28,25 @@ If you're making a major or minor version release, then the release branch will 
 ## New major / minor version
 
 1. Fetch and checkout the upstream `main` / `master`:
-
-```shell
-git fetch --all --tags
-git checkout upstream/master
-```
+   ```shell
+   git fetch --all --tags
+   git checkout upstream/master
+   ```
 
 2. Inspect the log to ensure that no commits have snuck in since your changelog updates:
-
-```shell
-git log
-```
+   ```shell
+   git log
+   ```
 
 3.  Create a new release branch. The name of the release branch should share the major and minor version of your release version, but the patch version should be `x`. For example, when releasing `1.8.0`, name the branch `release/1.8.x`.
-
-```shell
-git checkout -b release/a.b.x
-```
+   ```shell
+   git checkout -b release/a.b.x
+   ```
 
 4. Push the branch to the upstream remote:
-
-```shell
-git push -u upstream HEAD
-```
+   ```shell
+   git push -u upstream HEAD
+   ```
 
 5. GitHub actions should notice the new branch and run the tests. Wait until the job completes before proceeding.
 
@@ -49,23 +55,20 @@ git push -u upstream HEAD
 In the case of a patch release, the release branch will already exist.
 
 1. Checkout and freshen release branch (this assumes that your local branch is already tracking `upstream/release/a.b.x`):
-
-```shell
-git checkout release/a.b.x
-git pull
-```
+   ```shell
+   git checkout release/a.b.x
+   git pull
+   ```
 
 2. Cherry-pick relevant commits from `main` / `master` that should be included in the patch release (including the new changelog commit):
-
-```shell
-git cherry-pick ...
-```
+   ```shell
+   git cherry-pick ...
+   ```
 
 3. Push updates to the upstream remote:
-
-```shell
-git push upstream HEAD
-```
+   ```shell
+   git push upstream HEAD
+   ```
 
 # 3. Review the release branch's latest automated test run
 
@@ -75,7 +78,6 @@ https://github.com/spacetelescope/stpipe/actions/workflows/ci.yml
 # 4. Run tests on downstream packages against the desired release commit
 
 Once the release branch is situated, it's a good idea to confirm that our release candidate doesn't break the following test suites:
-
 - [`jwst` `test-devdeps` unit tests](https://github.com/spacetelescope/jwst/actions/workflows/ci_cron.yml)
 - [`jwst` regression tests](https://plwishmaster.stsci.edu:8081/blue/organizations/jenkins/RT%2FJWST/activity) (add a PEP508 string to the `pip` dependencies input field that points to the release commit, e.g. `git+https://github.com/spacetelescope/stpipe.git@fbd97cc`)
 - [`romancal` regression tests](https://plwishmaster.stsci.edu:8081/blue/organizations/jenkins/RT%2Fromancal/activity) (add a PEP508 string to the `pip` dependencies input field that points to the release commit, e.g. `git+https://github.com/spacetelescope/stpipe.git@fbd97cc`)
@@ -85,16 +87,14 @@ Once the release branch is situated, it's a good idea to confirm that our releas
 At this point, you should have the release branch checked out and ready to tag.
 
 1. Create an annotated tag with a name that matches your intended release:
-
-```shell
-git tag -a a.b.c -m "a.b.c on release/a.b.x"
-```
+   ```shell
+   git tag -a a.b.c -m "a.b.c on release/a.b.x"
+   ```
 
 2. Push the new tag to the upstream remote:
-
-```shell
-git push upstream a.b.c
-```
+   ```shell
+   git push upstream a.b.c
+   ```
 
 # 6. Maintain the stable branch (if necessary)
 
@@ -116,7 +116,7 @@ git push upstream stable --force
 
 3. Select the existing tag that you just created and pushed, and title the release the same as the tag (i.e., `a.b.c`).
 
-5. Press the `Publish release` button.
+5. `Publish` the release.
 
 ## Validate that the package did publish to PyPI
 
